@@ -15,10 +15,8 @@ function obtenerUrlPlanta(id) {
 }
 
 function pintarQR(canvas, texto, pxSize = 180) {
-  if (!canvas) return;
-
-  if (typeof window.qrcode !== "function") {
-    console.error("No se cargó la librería qrcode-generator.");
+  if (!canvas || typeof window.qrcode !== "function") {
+    console.error("No se cargó qrcode-generator.");
     return;
   }
 
@@ -59,7 +57,7 @@ function renderFicha(planta) {
   const urlPlanta = obtenerUrlPlanta(planta.id);
   const listaUsos = Array.isArray(planta.paraQueSirve)
     ? `<ul class="lista-usos">${planta.paraQueSirve.map((item) => `<li>${item}</li>`).join("")}</ul>`
-    : `<p class="detalle-texto">${planta.paraQueSirve || ""}</p>`;
+    : `<p class="detalle-texto">${planta.paraQueSirve || "No especificado"}</p>`;
 
   vistaPlanta.innerHTML = `
     <div style="margin-bottom: 1rem;">
@@ -79,11 +77,11 @@ function renderFicha(planta) {
       </div>
       <div class="detalle-box">
         <strong>🍵 ¿Cómo se toma?</strong>
-        <p class="detalle-texto">${planta.comoSeToma}</p>
+        <p class="detalle-texto">${planta.comoSeToma || "No especificado"}</p>
       </div>
       <div class="detalle-box">
         <strong>⚠️ Consejos y precauciones</strong>
-        <p class="detalle-texto">${planta.consejos}</p>
+        <p class="detalle-texto">${planta.consejos || "No especificado"}</p>
       </div>
     </div>
     <p class="aviso-ficha">
