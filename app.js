@@ -1,4 +1,4 @@
-const DOMINIO_PRODUCCION = "https://www.lexitify.fun";
+const DOMINIO_PRODUCCION = "https://www.lexitify.fun/";
 
 const vistaPlanta = document.getElementById("vista-planta");
 const vistaCatalogo = document.getElementById("vista-catalogo");
