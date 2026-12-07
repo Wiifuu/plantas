@@ -3,6 +3,7 @@ const DOMINIO_PRODUCCION = "https://www.lexitify.fun";
 const vistaPlanta = document.getElementById("vista-planta");
 const vistaCatalogo = document.getElementById("vista-catalogo");
 const gridPlantas = document.getElementById("grid-plantas");
+const pieGuia = document.getElementById("pie-guia");
 const buscador = document.getElementById("buscador");
 
 function obtenerUrlPlanta(id) {
@@ -17,7 +18,7 @@ function pintarQR(canvas, texto, pxSize = 180) {
   if (!canvas) return;
 
   if (typeof window.qrcode !== "function") {
-    console.error("No se cargó la librería qrcode-generator. Revisa la conexión o el <script> en index.html.");
+    console.error("No se cargó la librería qrcode-generator.");
     return;
   }
 
@@ -26,7 +27,7 @@ function pintarQR(canvas, texto, pxSize = 180) {
   qr.make();
 
   const count = qr.getModuleCount();
-  const quiet = 4; // Margen blanco estándar para facilitar el enfoque de la cámara
+  const quiet = 4;
   const total = count + quiet * 2;
   const scale = Math.max(4, Math.floor(pxSize / total));
   const finalSize = total * scale;
@@ -50,12 +51,15 @@ function pintarQR(canvas, texto, pxSize = 180) {
   }
 }
 
-async function renderFicha(planta) {
+function renderFicha(planta) {
   vistaCatalogo.classList.add("hidden");
   vistaPlanta.classList.remove("hidden");
   vistaPlanta.classList.toggle("tema-calido", Boolean(planta.calida));
 
   const urlPlanta = obtenerUrlPlanta(planta.id);
+  const listaUsos = Array.isArray(planta.paraQueSirve)
+    ? `<ul class="lista-usos">${planta.paraQueSirve.map((item) => `<li>${item}</li>`).join("")}</ul>`
+    : `<p class="detalle-texto">${planta.paraQueSirve || ""}</p>`;
 
   vistaPlanta.innerHTML = `
     <div style="margin-bottom: 1rem;">
@@ -65,15 +69,26 @@ async function renderFicha(planta) {
       <div class="circulo-icono">${planta.emoji}</div>
       <div>
         <h1 class="planta-titulo" style="font-size: 1.45rem;">${planta.nombre}</h1>
-        <p class="planta-linea">${planta.linea1}</p>
-        <p class="planta-linea">${planta.linea2}</p>
+        <p class="planta-linea">Plantas Medicinales · Para qué sirven y cómo se toman</p>
       </div>
     </div>
     <div class="ficha-detalles">
-      <div class="detalle-box"><strong>💧 Riego</strong>${planta.riego}</div>
-      <div class="detalle-box"><strong>☀️ Luz</strong>${planta.luz}</div>
-      <div class="detalle-box"><strong>📌 Nota / Precaución</strong>${planta.precaucion}</div>
+      <div class="detalle-box">
+        <strong>🌿 ¿Para qué sirve?</strong>
+        ${listaUsos}
+      </div>
+      <div class="detalle-box">
+        <strong>🍵 ¿Cómo se toma?</strong>
+        <p class="detalle-texto">${planta.comoSeToma}</p>
+      </div>
+      <div class="detalle-box">
+        <strong>⚠️ Consejos y precauciones</strong>
+        <p class="detalle-texto">${planta.consejos}</p>
+      </div>
     </div>
+    <p class="aviso-ficha">
+      <strong>Importante:</strong> Las plantas medicinales son un apoyo natural, pero no reemplazan el tratamiento médico. Consulta a un profesional si tomas medicamentos, estás embarazada, tienes alguna enfermedad o presentas reacciones adversas.
+    </p>
     <div class="qr-panel">
       <canvas id="qr-detalle"></canvas>
       <span class="qr-url">${urlPlanta}</span>
@@ -83,17 +98,43 @@ async function renderFicha(planta) {
   pintarQR(document.getElementById("qr-detalle"), urlPlanta, 200);
 }
 
-async function renderCatalogo(filtro = "") {
+function renderPieGuia() {
+  if (!pieGuia) return;
+  pieGuia.innerHTML = `
+    <div class="pie-card">
+      <h3>🫖 Consejos generales</h3>
+      <ul>
+        ${CONSEJOS_GENERALES_PLANTAS.map((c) => `<li>${c}</li>`).join("")}
+      </ul>
+    </div>
+    <div class="pie-card">
+      <h3>⚠️ Importante</h3>
+      <ul>
+        ${AVISO_IMPORTANTE_PLANTAS.map((a) => `<li>${a}</li>`).join("")}
+      </ul>
+    </div>
+    <div class="pie-card">
+      <h3>❤️ Recuerda</h3>
+      <p>Las plantas medicinales son un apoyo natural, pero no reemplazan el tratamiento médico. Cuida tu salud.</p>
+    </div>
+  `;
+}
+
+function renderCatalogo(filtro = "") {
   vistaPlanta.classList.add("hidden");
   vistaCatalogo.classList.remove("hidden");
 
   const q = filtro.trim().toLowerCase();
-  const lista = PLANTAS_DATA.filter(
-    (p) =>
+  const lista = PLANTAS_DATA.filter((p) => {
+    const usosTexto = Array.isArray(p.paraQueSirve) ? p.paraQueSirve.join(" ") : "";
+    return (
       p.nombre.toLowerCase().includes(q) ||
       p.linea1.toLowerCase().includes(q) ||
-      p.linea2.toLowerCase().includes(q)
-  );
+      p.linea2.toLowerCase().includes(q) ||
+      usosTexto.toLowerCase().includes(q) ||
+      p.comoSeToma.toLowerCase().includes(q)
+    );
+  });
 
   gridPlantas.innerHTML = "";
 
@@ -110,7 +151,7 @@ async function renderCatalogo(filtro = "") {
         <div class="planta-acciones">
           <a href="?id=${encodeURIComponent(planta.id)}" class="mini-btn">Ficha y QR</a>
         </div>
-        <div class="qr-panel" id="box-qr-${planta.id}" style="margin-top: 0.6rem; padding: 0.55rem;">
+        <div class="qr-panel" id="box-qr-${planta.id}" style="margin-top: 0.65rem;">
           <canvas id="canvas-qr-${planta.id}"></canvas>
           <span class="qr-url">${urlPlanta}</span>
         </div>
@@ -121,21 +162,23 @@ async function renderCatalogo(filtro = "") {
     const canvas = card.querySelector(`#canvas-qr-${planta.id}`);
     pintarQR(canvas, urlPlanta, 150);
   }
+
+  renderPieGuia();
 }
 
 buscador.addEventListener("input", (e) => {
   renderCatalogo(e.target.value);
 });
 
-(async function init() {
+(function init() {
   const params = new URLSearchParams(window.location.search);
   const id = params.get("id");
   if (id) {
     const encontrada = PLANTAS_DATA.find((p) => p.id === id);
     if (encontrada) {
-      await renderFicha(encontrada);
+      renderFicha(encontrada);
       return;
     }
   }
-  await renderCatalogo();
+  renderCatalogo();
 })();
