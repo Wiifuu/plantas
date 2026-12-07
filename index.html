@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía de Plantas por QR · Lexity.fun</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">🌱 Guía de Plantas</a>
+      <input
+        id="buscador"
+        type="search"
+        placeholder="Buscar planta o uso..."
+        aria-label="Buscar planta"
+      />
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Vista detallada al abrir una planta (por ejemplo, desde un código QR) -->
+    <section id="vista-planta" class="ficha hidden"></section>
+
+    <!-- Catálogo visual en 2 columnas como la imagen -->
+    <section id="vista-catalogo">
+      <div id="grid-plantas" class="grid-plantas"></div>
+    </section>
+  </main>
+
+  <script src="plantas.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
